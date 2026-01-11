@@ -146,3 +146,45 @@ def validate(
     md(f"Validation accuracy `{accuracy:.4f}`")
 
     return avg_loss, accuracy
+
+
+def collect_predictions(
+    model: nn.Module,
+    data_loader: DataLoader,
+    device: Union[str, torch.device] = "cpu",
+) -> Tuple[list, list]:
+    """
+    Collects ground truth labels and model predictions.
+
+    Parameters
+    ----------
+    model : nn.Module
+        Trained model used for inference.
+    data_loader : DataLoader
+        DataLoader providing evaluation data.
+    device : Union[str, torch.device], optional
+        Device used for inference. Defaults to "cpu".
+
+    Returns
+    -------
+    Tuple[list, list]
+        Lists of ground truth labels and predicted labels.
+    """
+
+    model.eval()
+
+    y_true = []
+    y_pred = []
+
+    with torch.no_grad():
+        for images, labels in data_loader:
+            images = images.to(device)
+            labels = labels.to(device)
+
+            outputs = model(images)
+            preds = torch.argmax(outputs, dim=1)
+
+            y_true.extend(labels.cpu().tolist())
+            y_pred.extend(preds.cpu().tolist())
+
+    return y_true, y_pred
